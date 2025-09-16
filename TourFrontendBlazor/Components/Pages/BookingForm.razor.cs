@@ -1,5 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.ComponentModel.DataAnnotations;
+using RabbitMQ.Client;
+using System.Text;
+using TourFrontendBlazor.Services;
 
 namespace TourFrontendBlazor.Components.Pages
 {
@@ -10,16 +13,28 @@ namespace TourFrontendBlazor.Components.Pages
         private string statusMessage = string.Empty;
         private string alertClass = string.Empty;
 
+        [Inject]
+        public required RabbitService Rabbit { get; set; }
+
+
         private async Task HandleSubmit()
         {
             isSubmitting = true;
 
             try
             {
-                // Indsæt RabbitMQ kode her
+                // RabbitMQ kode her
+                if (bookingForm.Action == "Book")
+                {
+                    makeBooking();
+                }
+                else if (bookingForm.Action == "Cancel")
+                {
+                    cancelBooking();
+                }
 
-                // Simuler en kort delay
-                await Task.Delay(1000);
+                    // Simuler en kort delay
+                    await Task.Delay(1000);
 
                 statusMessage = $"Form submitted successfully! Action: {bookingForm.Action}, Tour: {bookingForm.Tour}";
                 alertClass = "alert-success";
@@ -41,6 +56,16 @@ namespace TourFrontendBlazor.Components.Pages
         private void ClearMessage()
         {
             statusMessage = string.Empty;
+        }
+
+        private async Task makeBooking()
+        {
+            await Rabbit.PublishToQueue("tour.booked", bookingForm);
+        }
+
+        private async Task cancelBooking()
+        {
+            await Rabbit.PublishToQueue("tour.cancelled", bookingForm);
         }
     }
 
