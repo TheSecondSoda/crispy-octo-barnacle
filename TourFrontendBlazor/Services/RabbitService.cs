@@ -36,7 +36,7 @@ namespace TourFrontendBlazor.Services
                 _connection = await rabbitFactory.CreateConnectionAsync();
                 _channel = await _connection.CreateChannelAsync();
 
-                await _channel.ExchangeDeclareAsync(exchange: "tour_exchange", type: ExchangeType.Topic);
+                await _channel.ExchangeDeclareAsync(exchange: "tour_exchange", type: ExchangeType.Topic, durable: true);
             }
             catch (Exception ex)
             {

@@ -22,13 +22,11 @@ namespace EmailService
             using var connection = await factory.CreateConnectionAsync();
             using var channel = await connection.CreateChannelAsync();
 
-            await channel.ExchangeDeclareAsync(exchange: "tour_exchange", type: ExchangeType.Topic);
+            await channel.ExchangeDeclareAsync(exchange: "tour_exchange", type: ExchangeType.Topic, durable: true);
 
-            await channel.QueueDeclareAsync("mail.queue");
+            await channel.QueueDeclareAsync("mail.queue", exclusive: false, autoDelete: false, durable: true);
 
             await channel.QueueBindAsync(queue: "mail.queue", exchange: "tour_exchange", routingKey: "tour.booked");
-
-            Console.WriteLine(" [*] Waiting for messages. To exit press CTRL+C");
 
             var consumer = new AsyncEventingBasicConsumer(channel);
             consumer.ReceivedAsync += (model, ea) =>
@@ -41,6 +39,9 @@ namespace EmailService
             };
 
             await channel.BasicConsumeAsync("mail.queue", autoAck: true, consumer: consumer);
+
+            Console.WriteLine(" Press [enter] to exit.");
+            Console.ReadLine();
         }
     }
 }
