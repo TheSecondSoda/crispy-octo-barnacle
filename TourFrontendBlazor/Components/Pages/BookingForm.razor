@@ -1,0 +1,74 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+
+<h1>Booking</h1>
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{  
+    <div class="alert @alertClass alert-dismissible fade show" role="alert">
+        @statusMessage
+        <button type="button" class="btn-close" @onclick="ClearMessage" />    
+    </div>
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-6">
+            <EditForm Model="bookingForm" OnValidSubmit="HandleSubmit">
+                <DataAnnotationsValidator />
+
+                <div>
+                    <label for="name" class="form-label">Name</label>
+                    <InputText @bind-Value="bookingForm.Name" class="form-control" id="name" />
+                    <ValidationMessage For="@(() => bookingForm.Name)" />
+                </div>
+
+                <div>
+                    <label for="email" class="form-label">Email</label>
+                    <InputText @bind-Value="bookingForm.Email" class="form-control" id="email" type="email" />
+                    <ValidationMessage For="@(() => bookingForm.Email)" />
+                </div>
+
+                <div>
+                    <label for="Tour" class="form-label">Tours</label>
+                    <InputSelect @bind-Value="bookingForm.Tour" class="form-select" id="Tour">
+                        <option value="@string.Empty"></option>
+                        <option value="Denmark">Denmark</option>
+                        <option value="NewYork">New York</option>
+                        <option value="TheDarkLands">The dark lands</option>
+                        <option value="7-eleven down the road">7-eleven down the road</option>
+                        <option value="Mars">Mars</option>
+                    </InputSelect>
+                    <ValidationMessage For="@(() => bookingForm.Tour)" />
+                </div>
+
+                <div>
+                    <label class="form-label">Handling</label>
+                    <InputRadioGroup @bind-Value="bookingForm.Action">
+                        @foreach (var action in Enum.GetValues<ComponentEnums.Actions>())
+                        {
+                            <div>
+                                <label>
+                                    <InputRadio Value="action" />
+                                    @action
+                                </label>
+                            </div>
+                        }
+                    </InputRadioGroup>
+                    <ValidationMessage For="@(() => bookingForm.Action)" />
+                </div>
+
+                <div>
+                    <button type="submit" disabled="@isSubmitting">
+                        @if (isSubmitting)
+                        {
+                        <span class="spinner-border spinner-border-sm me-2" />
+                        }
+                        Submit
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
